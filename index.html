@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six months, five mayors, one newspaper</title>
+<link rel="stylesheet" href="https://use.typekit.net/qqk2vto.css">
+<style>
+@font-face{
+  font-family:'GascogneTS';
+  src:url('assets/GascogneTS-Light.ttf') format('truetype');
+  font-weight:300;font-display:swap;
+}
+:root{
+  --vc-black:#050507; --vc-white:#fff; --vc-cloud:#dddddd; --vc-chartreuse:#dde44c;
+  --vc-orange:#ff7c53; --vc-periwinkle:#9b9fbc; --vc-magenta:#e7466d;
+  --vc-charcoal:#707175; --vc-indigo:#394882; --vc-cerulean:#217ebe;
+  --vc-maroon:#7b1e2b;
+  --sans:"halyard-text","Inter","Helvetica Neue",Arial,sans-serif;
+  --serif:"GascogneTS","Source Serif 4",Georgia,"Times New Roman",serif;
+  /* per-mayor colors */
+  --c-giuliani:#394882; --c-bloomberg:#217ebe; --c-deblasio:#707175;
+  --c-adams:#ff7c53; --c-mamdani:#e7466d;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--sans);color:var(--vc-black);background:var(--vc-white);
+  font-weight:300;line-height:1.55;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:60rem;margin:0 auto;padding:0 1.25rem}
+.narrow{max-width:44rem}
+
+/* header */
+header{border-bottom:2px solid var(--vc-black);padding:2.4rem 0 2rem}
+.kicker{font-size:.75rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--vc-orange)}
+h1{font-family:var(--serif);font-weight:300;font-size:clamp(2.1rem,5.2vw,3.6rem);
+  line-height:1.04;letter-spacing:-.01em;margin:.5rem 0 .1rem}
+.dek{font-size:1.12rem;color:#222;max-width:40rem;margin-top:.9rem}
+.byline{font-size:.8rem;color:var(--vc-charcoal);margin-top:1.1rem;
+  text-transform:uppercase;letter-spacing:.05em}
+
+/* sections */
+section{padding:3.2rem 0;border-bottom:1px solid var(--vc-cloud)}
+.sec-kicker{font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--vc-charcoal);margin-bottom:.5rem}
+h2{font-family:var(--sans);font-weight:700;font-size:clamp(1.4rem,2.6vw,1.9rem);
+  line-height:1.15;letter-spacing:-.01em;margin-bottom:.6rem}
+.lede{font-size:1.05rem;max-width:40rem;margin-bottom:1.6rem;color:#1a1a1a}
+.note{font-size:.82rem;color:var(--vc-charcoal);max-width:40rem;margin-top:1rem;line-height:1.5}
+
+/* controls */
+.controls{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.4rem}
+.toggle{font-family:var(--sans);font-size:.78rem;font-weight:700;letter-spacing:.02em;
+  padding:.4rem .8rem;border:1.5px solid var(--vc-black);background:var(--vc-white);
+  color:var(--vc-black);cursor:pointer;text-transform:uppercase}
+.toggle.on{background:var(--vc-black);color:var(--vc-white)}
+.toggle:focus-visible{outline:2px solid var(--vc-orange);outline-offset:2px}
+
+/* bar list (volume) */
+.bars{display:flex;flex-direction:column;gap:.1rem}
+.bar-row{display:grid;grid-template-columns:8.5rem 1fr;align-items:center;gap:.8rem;
+  padding:.55rem 0;border-bottom:1px solid #eee}
+.bar-name{font-weight:700;font-size:.92rem;line-height:1.1}
+.bar-name small{display:block;font-weight:300;color:var(--vc-charcoal);font-size:.72rem;
+  text-transform:uppercase;letter-spacing:.04em;margin-top:.15rem}
+.bar-track{position:relative;height:2.4rem;background:transparent}
+.bar-fill{height:100%;display:flex;align-items:center;justify-content:flex-end;
+  min-width:2px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.bar-val{font-family:var(--serif);font-size:1.5rem;line-height:1;padding:0 .55rem;color:var(--vc-black);white-space:nowrap}
+.bar-fill.dark .bar-val{color:var(--vc-white)}
+
+/* svg charts */
+.chart{width:100%;overflow-x:auto}
+svg{display:block;max-width:100%;height:auto;font-family:var(--sans)}
+.legend{display:flex;gap:1.1rem;flex-wrap:wrap;margin:.4rem 0 1rem;font-size:.82rem}
+.legend span{display:inline-flex;align-items:center;gap:.4rem;font-weight:700}
+.swatch{width:.85rem;height:.85rem;display:inline-block}
+
+/* sentiment */
+.sent-row{display:grid;grid-template-columns:8.5rem 1fr;align-items:center;gap:.8rem;
+  padding:.5rem 0;border-bottom:1px solid #eee}
+.sent-bar{display:flex;height:2rem;width:100%;border:1px solid var(--vc-black)}
+.sent-seg{height:100%;display:flex;align-items:center;justify-content:center;
+  font-size:.72rem;font-weight:700;color:#fff;overflow:hidden}
+.seg-pos{background:var(--vc-cerulean)} .seg-neu{background:var(--vc-charcoal)}
+.seg-neg{background:var(--vc-orange)}
+
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:1px;
+  background:var(--vc-black);border:2px solid var(--vc-black);margin:1.5rem 0}
+.card{background:var(--vc-white);padding:1.1rem}
+.card .num{font-family:var(--serif);font-size:2.4rem;line-height:1}
+.card .lab{font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;
+  color:var(--vc-charcoal);margin-top:.35rem;font-weight:700}
+
+/* AI caution */
+.ai-caution{position:relative;display:inline-block;margin-top:1.2rem}
+.ai-btn{font-family:var(--sans);font-size:.72rem;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;background:var(--vc-maroon);color:#fff;border:none;
+  padding:.42rem .8rem;cursor:pointer}
+.ai-pop{display:none;position:absolute;top:calc(100% + .5rem);left:0;z-index:20;
+  width:min(22rem,86vw);background:var(--vc-indigo);color:#fff;padding:1rem 1.1rem;
+  font-size:.83rem;line-height:1.5;box-shadow:6px 6px 0 rgba(5,5,7,.25)}
+.ai-pop.show{display:block}
+.ai-pop b{font-weight:700}
+
+/* methodology */
+details{border:1.5px solid var(--vc-black);margin-top:1.2rem}
+summary{font-weight:700;font-size:.9rem;padding:.8rem 1rem;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"  +";float:right}
+details[open] summary::after{content:"  –"}
+.meth{padding:0 1rem 1rem;font-size:.9rem;color:#1a1a1a}
+.meth p{margin:.7rem 0}
+.meth table{border-collapse:collapse;width:100%;font-size:.82rem;margin:.6rem 0}
+.meth th,.meth td{border:1px solid var(--vc-cloud);padding:.35rem .5rem;text-align:left}
+
+footer{padding:2.4rem 0 3.5rem;font-size:.8rem;color:var(--vc-charcoal)}
+.wordmark{font-family:var(--serif);font-size:1.5rem;color:var(--vc-black);margin-bottom:.4rem}
+a{color:var(--vc-cerulean)}
+.loading{color:var(--vc-charcoal);font-style:italic;padding:1rem 0}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">Media coverage · New York City mayors</div>
+    <h1>Six months, five mayors,<br>one newspaper</h1>
+    <p class="dek">How much did <em>The New York Times</em> write about each new mayor
+      in his first 185 days — and how did it frame him? Zohran Mamdani, measured
+      against Eric Adams, Bill de Blasio, Michael Bloomberg and Rudolph Giuliani
+      at the very same point in their terms.</p>
+    <div class="ai-caution">
+      <button class="ai-btn" id="aiBtn">⚠ A note on AI &amp; accuracy</button>
+      <div class="ai-pop" id="aiPop">
+        <b>Read this before you cite a number.</b><br>
+        Coverage counts come straight from the NYT Article Search API. The
+        <b>tone</b> labels are generated by an AI model (Claude) reading each
+        headline and lead, and are coarse by design — tone of coverage is not the
+        same as a mayor's actual standing. Every number and method is documented
+        and reproducible below. Treat sentiment as directional, not definitive.
+      </div>
+    </div>
+    <div class="byline">A single-outlet comparison · Data through July 4, 2026</div>
+  </div>
+</header>
+
+<!-- VOLUME -->
+<section id="volume">
+  <div class="wrap">
+    <div class="sec-kicker">01 · How much ink</div>
+    <h2>Total Times articles in the first 185 days</h2>
+    <p class="lede">From inauguration day through day 185. <b>All mentions</b> counts
+      every article where the mayor's name appears. <b>Featured</b> keeps only the
+      articles where he is front-and-center in the headline or lead — which also
+      strips out false matches like Bloomberg the news company and other people
+      named Adams. Featured share is measured by an AI read of a 240-article
+      sample per mayor.</p>
+    <div class="controls" id="volCtl">
+      <button class="toggle on" data-mode="raw">All mentions</button>
+      <button class="toggle" data-mode="adjusted">Featured coverage</button>
+    </div>
+    <div class="bars" id="volBars"><div class="loading">Loading coverage data…</div></div>
+    <p class="note" id="volNote"></p>
+  </div>
+</section>
+
+<!-- CURVE -->
+<section id="curve">
+  <div class="wrap">
+    <div class="sec-kicker">02 · The coverage curve</div>
+    <h2>Week by week, aligned to day one</h2>
+    <p class="lede">Weekly article counts across the first six months, every mayor
+      started at the same clock. The honeymoon spike, and how fast it fades.</p>
+    <div class="controls" id="curveCtl">
+      <button class="toggle on" data-mode="weekly">Weekly</button>
+      <button class="toggle" data-mode="cumulative">Cumulative</button>
+      <button class="toggle on" data-mode="zero" data-kind="axis">Zero baseline</button>
+    </div>
+    <div class="legend" id="curveLegend"></div>
+    <div class="chart"><svg id="curveSvg" viewBox="0 0 900 440" role="img"
+      aria-label="Weekly NYT article counts for five mayors"></svg></div>
+    <p class="note">Bare surname counts (raw). Distinctive names (Mamdani, de Blasio,
+      Giuliani) are effectively clean; Bloomberg and Adams curves include some
+      company/namesake noise — see the relevance rates below.</p>
+  </div>
+</section>
+
+<!-- SENTIMENT -->
+<section id="sentiment">
+  <div class="wrap">
+    <div class="sec-kicker">03 · The tone of the coverage</div>
+    <h2>How the Times framed each mayor</h2>
+    <p class="lede">Each relevant article's headline and lead, labeled by an AI
+      classifier as positive, neutral or negative <em>toward the mayor</em>.
+      Neutral is the default: straight, procedural news.</p>
+    <div class="legend">
+      <span><i class="swatch seg-pos"></i>Positive</span>
+      <span><i class="swatch seg-neu"></i>Neutral</span>
+      <span><i class="swatch seg-neg"></i>Negative</span>
+    </div>
+    <div class="bars" id="sentBars"><div class="loading">Loading sentiment…</div></div>
+    <p class="note" id="sentNote">Tone of coverage is not the same as a mayor's
+      standing. Labels are model-generated from headline + lead only, and coarse
+      by design.</p>
+  </div>
+</section>
+
+<!-- METHOD -->
+<section id="method">
+  <div class="wrap narrow">
+    <div class="sec-kicker">Methodology</div>
+    <h2>What this measures, and what it doesn't</h2>
+    <p class="lede">One newspaper, chosen because it is the only free source
+      indexed uniformly from 1994 to today. This is a reliable single yardstick,
+      not a measure of all coverage.</p>
+    <div class="cards" id="methCards"></div>
+    <details>
+      <summary>Full method, sources and known biases</summary>
+      <div class="meth">
+        <p><b>Why only the Times.</b> GDELT (TV + web) only reaches back to 2015;
+        the TV News Archive to 2009; ProQuest/Factiva are licensed with no API. A
+        five-mayor comparison back to Giuliani (1994) is only possible, for free
+        and reproducibly, through the NYT Article Search API.</p>
+        <p><b>Counting.</b> Articles matching each mayor's surname, bucketed by
+        week over 185 days. We tried the cleaner person-facet and headline
+        filters first — both are broken in the current API (they return zero) —
+        and exact-name phrases, which undercount badly ("Michael Bloomberg"
+        matched 1 article in two weeks; "Bloomberg" matched 175). So the surname
+        search is the honest base.</p>
+        <p><b>Two metrics.</b> "All mentions" is every article where the surname
+        appears anywhere — the complete, directly-measured count, but for Bloomberg
+        it includes the news company and for Adams other people named Adams.
+        "Featured" keeps only articles where the mayor is front-and-center in the
+        headline or lead. We measure the featured share by having Claude read a
+        240-article sample per mayor (headline + lead only) and judge whether the
+        mayor is evident up top; featured total = all mentions × that share. The
+        AI sees only the headline and lead, so featured deliberately excludes
+        deep-body mentions — it is a strict, uniformly-applied lower bound on
+        coverage, not the whole of it.</p>
+        <p><b>Sentiment.</b> In the same pass, Claude labels each featured article's
+        headline + lead as positive / negative / neutral toward the mayor,
+        temperature 0. Coarse by design; every label is stored and auditable.</p>
+        <p><b>Confidence.</b> Volume within scope: high. Cross-era volume: medium
+        (32 years of indexing drift). Sentiment: medium-low.</p>
+        <p>Full write-up and scripts:
+        <a href="METHODOLOGY.md">METHODOLOGY.md</a>.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="wordmark">Six months, five mayors, one newspaper</div>
+    <p>Source: The New York Times Article Search API. Sentiment: Claude Haiku
+      classifier (headline + lead). Data pulled July 4, 2026. All five terms begin
+      January 1; window is the first 185 days. Method and code:
+      <a href="METHODOLOGY.md">methodology</a>.</p>
+  </div>
+</footer>
+
+<script>
+const MAYORS=[
+  {key:'giuliani',short:'Giuliani',full:'Rudolph Giuliani',year:'1994'},
+  {key:'bloomberg',short:'Bloomberg',full:'Michael Bloomberg',year:'2002'},
+  {key:'deblasio',short:'de Blasio',full:'Bill de Blasio',year:'2014'},
+  {key:'adams',short:'Adams',full:'Eric Adams',year:'2022'},
+  {key:'mamdani',short:'Mamdani',full:'Zohran Mamdani',year:'2026'},
+];
+const COLOR=k=>getComputedStyle(document.documentElement).getPropertyValue('--c-'+k).trim();
+const DATA={};
+async function load(f){try{const r=await fetch('data/'+f);if(!r.ok)throw 0;return await r.json();}catch(e){return null;}}
+
+// AI caution popover
+const aiBtn=document.getElementById('aiBtn'),aiPop=document.getElementById('aiPop');
+aiBtn.onclick=e=>{e.stopPropagation();aiPop.classList.toggle('show');};
+document.addEventListener('click',()=>aiPop.classList.remove('show'));
+
+let volMode='raw';
+function relRate(k){
+  const s=DATA.sentiment&&DATA.sentiment.mayors[k];
+  if(s&&typeof s.relevance_rate==='number')return s.relevance_rate;
+  return 1;
+}
+function volTotals(){
+  return MAYORS.map(m=>{
+    const v=DATA.volume&&DATA.volume.mayors[m.key];
+    const raw=v?v.total_raw:0;
+    const adj=Math.round(raw*relRate(m.key));
+    return {...m,raw,adj,val:volMode==='adjusted'?adj:raw};
+  });
+}
+function renderVol(){
+  const el=document.getElementById('volBars');
+  if(!DATA.volume){el.innerHTML='<div class="loading">Coverage data not available yet.</div>';return;}
+  const rows=volTotals();const max=Math.max(...rows.map(r=>r.val),1);
+  el.innerHTML=rows.map(r=>{
+    const w=Math.max(r.val/max*100,1);const foc=r.key==='mamdani';
+    const col=COLOR(r.key);
+    return `<div class="bar-row">
+      <div class="bar-name">${r.short}<small>${r.full.split(' ')[0]} · ${r.year}</small></div>
+      <div class="bar-track"><div class="bar-fill dark" style="width:${w}%;background:${col}">
+        <span class="bar-val">${r.val.toLocaleString()}</span></div></div>
+    </div>`;}).join('');
+  const note=rows.map(r=>`${r.short} ${(relRate(r.key)*100).toFixed(0)}%`).join(' · ');
+  document.getElementById('volNote').innerHTML=
+    volMode==='adjusted'
+      ? `Featured = all mentions × the share of a sampled 240 articles where the mayor is front-and-center in the headline or lead (AI-assessed). Featured share: ${note}.`
+      : `All mentions = every Times article where the surname appears anywhere, including deep-body references and false matches for Bloomberg (the news company) and Adams (other people named Adams).`;
+}
+document.querySelectorAll('#volCtl .toggle').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#volCtl .toggle').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');volMode=b.dataset.mode;renderVol();
+});
+
+// CURVE
+let curveMode='weekly',axisZero=true;
+function renderCurve(){
+  const svg=document.getElementById('curveSvg');
+  if(!DATA.volume){svg.innerHTML='<text x="20" y="40" fill="#707175">Coverage data not available yet.</text>';return;}
+  const W=900,H=440,ml=44,mr=16,mt=16,mb=40;
+  const series=MAYORS.map(m=>{
+    const wks=(DATA.volume.mayors[m.key].weeks||[]).map(w=>w.count);
+    let vals=wks;
+    if(curveMode==='cumulative'){let s=0;vals=wks.map(c=>s+=c);}
+    return {key:m.key,short:m.short,vals};
+  });
+  const nW=Math.max(...series.map(s=>s.vals.length),1);
+  const allMax=Math.max(...series.flatMap(s=>s.vals),1);
+  const minV=axisZero?0:Math.min(...series.flatMap(s=>s.vals));
+  const x=i=>ml+(i/(nW-1))*(W-ml-mr);
+  const y=v=>H-mb-((v-minV)/(allMax-minV||1))*(H-mt-mb);
+  let g='';
+  // gridlines
+  const ticks=5;for(let t=0;t<=ticks;t++){const val=minV+(allMax-minV)*t/ticks;const yy=y(val);
+    g+=`<line x1="${ml}" y1="${yy}" x2="${W-mr}" y2="${yy}" stroke="#eee"/>`;
+    g+=`<text x="${ml-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="#707175">${Math.round(val)}</text>`;}
+  // x labels (weeks)
+  for(let i=0;i<nW;i+=4){g+=`<text x="${x(i)}" y="${H-mb+18}" text-anchor="middle" font-size="11" fill="#707175">wk ${i+1}</text>`;}
+  g+=`<text x="${(ml+W-mr)/2}" y="${H-4}" text-anchor="middle" font-size="11" fill="#707175">Week of term</text>`;
+  // lines
+  series.forEach(s=>{
+    const col=COLOR(s.key);const foc=s.key==='mamdani';
+    const d=s.vals.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    g+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="${foc?3.5:2}" stroke-linejoin="round" opacity="${foc?1:.85}"/>`;
+    const li=s.vals.length-1;
+    g+=`<circle cx="${x(li)}" cy="${y(s.vals[li])}" r="${foc?4:3}" fill="${col}"/>`;
+  });
+  svg.innerHTML=g;
+}
+document.getElementById('curveLegend').innerHTML=MAYORS.map(m=>
+  `<span><i class="swatch" style="background:${COLOR(m.key)}"></i>${m.short}</span>`).join('');
+document.querySelectorAll('#curveCtl .toggle').forEach(b=>b.onclick=()=>{
+  if(b.dataset.kind==='axis'){axisZero=!axisZero;b.classList.toggle('on');b.textContent=axisZero?'Zero baseline':'Fitted axis';}
+  else{document.querySelectorAll('#curveCtl .toggle:not([data-kind])').forEach(x=>x.classList.remove('on'));b.classList.add('on');curveMode=b.dataset.mode;}
+  renderCurve();
+});
+
+// SENTIMENT
+function renderSent(){
+  const el=document.getElementById('sentBars');
+  if(!DATA.sentiment){el.innerHTML='<div class="loading">Sentiment not available yet.</div>';return;}
+  el.innerHTML=MAYORS.map(m=>{
+    const s=DATA.sentiment.mayors[m.key];if(!s)return'';
+    const c=s.counts,n=c.positive+c.neutral+c.negative||1;
+    const p=v=>(v/n*100);
+    const seg=(cls,val)=>val>0?`<div class="sent-seg ${cls}" style="width:${p(val)}%">${p(val)>7?Math.round(p(val))+'%':''}</div>`:'';
+    return `<div class="sent-row">
+      <div class="bar-name">${m.short}<small>${n} featured articles</small></div>
+      <div class="sent-bar">${seg('seg-pos',c.positive)}${seg('seg-neu',c.neutral)}${seg('seg-neg',c.negative)}</div>
+    </div>`;}).join('');
+}
+
+// METHOD cards
+function renderCards(){
+  const c=document.getElementById('methCards');
+  const totalArticles=DATA.volume?MAYORS.reduce((a,m)=>a+(DATA.volume.mayors[m.key].total_raw||0),0):'—';
+  const sampled=DATA.sample?MAYORS.reduce((a,m)=>a+(DATA.sample.mayors[m.key].n||0),0):'—';
+  c.innerHTML=[
+    ['1','Newspaper'],['5','Mayors'],['185','Days each'],
+    [totalArticles.toLocaleString?totalArticles.toLocaleString():totalArticles,'Articles scanned'],
+    [sampled.toLocaleString?sampled.toLocaleString():sampled,'Sampled for tone'],
+  ].map(([n,l])=>`<div class="card"><div class="num">${n}</div><div class="lab">${l}</div></div>`).join('');
+}
+
+(async function(){
+  DATA.volume=await load('volume.json');
+  DATA.sample=await load('sample.json');
+  DATA.sentiment=await load('sentiment.json');
+  renderVol();renderCurve();renderSent();renderCards();
+})();
+</script>
+</body>
+</html>
