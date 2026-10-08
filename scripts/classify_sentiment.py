@@ -22,7 +22,10 @@ Auth: ANTHROPIC_API_KEY in env. Cost: ~1200 short items via Haiku -> well under 
 """
 import json, os, sys, time, urllib.request, urllib.error
 
-MODEL = "claude-haiku-4-5-20251001"
+# data/sentiment.json (and the page + METHODOLOGY.md) come from a run on Claude Haiku 4.5
+# at temperature 0. Haiku 5.5 rejects temperature, so a re-run uses structured outputs to
+# pin the label format instead; update the "temperature 0" wording if you re-run.
+MODEL = "claude-haiku-5-5"
 KEY = os.environ.get("ANTHROPIC_API_KEY", "")
 BATCH = 15
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -47,14 +50,36 @@ SYSTEM = (
     "favorably (praise, wins, sympathetic); negative = criticism, scandal, failure, "
     "blame. Judge tone toward the mayor, not whether the news event itself is good "
     "or bad. Use neutral if rel=0.\n"
-    "Reply ONLY with a JSON array, one object per item in order: "
+    'Reply ONLY with a JSON object {"labels": [...]}, one object per item in order: '
     '{"i": <index>, "rel": 0|1, "s": "positive|negative|neutral", "c": <0-1>}.'
 )
+
+# Structured outputs: the reply must match this schema.
+LABELS_SCHEMA = {
+    "type": "object",
+    "properties": {"labels": {"type": "array", "items": {
+        "type": "object",
+        "properties": {
+            "i": {"type": "integer"},
+            "rel": {"type": "integer", "enum": [0, 1]},
+            "s": {"type": "string", "enum": ["positive", "negative", "neutral"]},
+            "c": {"type": "number"},
+        },
+        "required": ["i", "rel", "s", "c"],
+        "additionalProperties": False,
+    }}},
+    "required": ["labels"],
+    "additionalProperties": False,
+}
 
 
 def anthropic(user):
     body = json.dumps({
-        "model": MODEL, "max_tokens": 1800, "temperature": 0,
+        # Haiku 5.5 thinks by default and thinking counts toward max_tokens:
+        # low effort, a roomy cap, and the answer read from the text blocks.
+        "model": MODEL, "max_tokens": 8192,
+        "output_config": {"effort": "low",
+                          "format": {"type": "json_schema", "schema": LABELS_SCHEMA}},
         "system": SYSTEM, "messages": [{"role": "user", "content": user}],
     }).encode()
     req = urllib.request.Request(
@@ -64,13 +89,17 @@ def anthropic(user):
     for attempt in range(5):
         try:
             with urllib.request.urlopen(req, timeout=90) as r:
-                return json.loads(r.read().decode())["content"][0]["text"].strip()
+                data = json.loads(r.read().decode())
         except urllib.error.HTTPError as e:
             if e.code in (429, 529, 500, 503):
                 time.sleep(4 * (attempt + 1)); continue
             sys.stderr.write(e.read().decode()[:300] + "\n"); raise
         except Exception:
-            time.sleep(4 * (attempt + 1))
+            time.sleep(4 * (attempt + 1)); continue
+        if data.get("stop_reason") == "refusal":
+            raise RuntimeError("model declined the batch")
+        return "".join(b.get("text", "") for b in data.get("content", [])
+                       if b.get("type") == "text").strip()
     raise RuntimeError("anthropic retries exhausted")
 
 
@@ -84,7 +113,7 @@ def classify_batch(mayor, items):
         raw = raw.split("```")[1]
         if raw.startswith("json"):
             raw = raw[4:]
-    return {o["i"]: o for o in json.loads(raw.strip())}
+    return {o["i"]: o for o in json.loads(raw.strip())["labels"]}
 
 
 def main():
