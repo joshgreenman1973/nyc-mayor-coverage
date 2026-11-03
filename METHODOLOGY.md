@@ -2,7 +2,7 @@
 
 This tool compares how much *The New York Times* wrote about each new New York
 City mayor during the **first 185 days** of the term, and the tone of that
-coverage. It is deliberately narrow so that the comparison is honest.
+coverage. It is narrow so that the comparison is like for like.
 
 ## Why only The New York Times?
 
@@ -17,15 +17,15 @@ indexes coverage *uniformly* across all five terms:
 | ProQuest / Factiva / NewsBank | Post, Daily News, Newsday, WaPo, etc. | Licensed; no API; not reproducible |
 
 A tool that claimed to compare TV and multi-paper coverage back to Giuliani
-(1994) would be inventing data for the pre-2009 era. We chose not to. The Times
+(1994) would be inventing data for the pre-2009 era, so this one doesn't. The Times
 is one outlet — national, agenda-setting and consistently indexed — so it is a
-**reliable single yardstick**, not a stand-in for "all coverage." That
-limitation is the price of an apples-to-apples comparison across 32 years.
+**reliable single yardstick**; it does not stand in for "all coverage." Using
+one outlet is what allows a like-for-like comparison across 32 years.
 
 ## The mayors and the clock
 
 All five were inaugurated on **January 1**, so "the same point in the term" is
-simply calendar day 1 through day 185:
+calendar day 1 through day 185:
 
 | Mayor | Term start | Day-185 window ends |
 |---|---|---|
@@ -43,9 +43,8 @@ complete for this comparison.
 We searched the Article Search API for each mayor's name (`q` parameter),
 bucketed by week across the 185-day window (`scripts/fetch_data.py`).
 
-**Why a plain name search, and not something cleverer.** We tried two "cleaner"
-methods first and both failed in the current API version, so we document them so
-no one repeats the mistake:
+**Why a plain name search.** We tried two other methods first, and both failed
+in the current API version:
 
 1. **Person-facet filter** (`fq=persons:("Bloomberg, Michael R")`). The Times
    tags every article with disambiguated people, and we confirmed the exact tag
@@ -59,7 +58,7 @@ no one repeats the mistake:
 
 So the base count is **articles matching the surname** (`Giuliani`, `Bloomberg`,
 `"de Blasio"`, `Adams`, `Mamdani`). An article counts once, regardless of how
-many times the name appears. This is transparent and works identically across
+many times the name appears. It works the same way across
 all 32 years.
 
 ### Two metrics: "all mentions" and "featured"
@@ -74,7 +73,7 @@ We also can't perfectly separate a substantive story about the mayor from an
 article that mentions his name once, deep in the body — because the API matches
 the whole article text but returns only headline + lead for us to inspect.
 
-So we report **two clearly-labeled numbers** for every mayor:
+So we report **two labeled numbers** for every mayor:
 
 - **All mentions** = every article where the surname appears anywhere. Complete
   and directly measured, but inflated for Bloomberg/Adams by wrong-entity matches
@@ -83,21 +82,20 @@ So we report **two clearly-labeled numbers** for every mayor:
   lead. We draw a **sample** of each mayor's matched articles (up to 40 per month
   across the six months = 240 total) and have Claude Haiku read the headline +
   lead and judge whether the mayor is *featured* (about him; his administration,
-  appointments, decisions, statements, conduct, or the race) versus not evident /
+  appointments, decisions, statements, conduct or the race) versus not evident /
   a different entity. **Featured total = all mentions × featured share.**
 
-Because Claude sees only the headline and lead, "featured" deliberately excludes
-deep-body mentions it cannot see. It is therefore a **strict, uniformly-applied
-lower bound** on coverage — not the whole of it. The true amount of coverage of
-each mayor sits between "featured" and "all mentions." What makes the comparison
-fair is that the *same* strict test is applied to all five mayors. Every per-
+Because Claude sees only the headline and lead, "featured" excludes
+deep-body mentions it cannot see. It is therefore a **strict lower bound** on
+coverage, applied uniformly. The true amount of coverage of
+each mayor sits between "featured" and "all mentions." The *same* strict test is applied to all five mayors. Every per-
 mayor featured share is shown on the page and every label is stored in
 `data/sentiment.json`.
 
 **Known biases.** (1) NYT digitization/tagging practices changed over 32 years.
 (2) The featured share is measured on a sample and applied to the whole window.
 (3) Wire/brief items are included in "all mentions." (4) "Featured" undercounts
-genuine body-only mentions of a mayor.
+body-only mentions of a mayor.
 
 ## Sentiment (tone of coverage)
 
